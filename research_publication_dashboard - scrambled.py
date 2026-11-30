@@ -3,7 +3,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import numpy as np
-import uuid
 
 # Page configuration
 st.set_page_config(page_title="Research Publications Dashboard (Demo)", layout="centered")
@@ -65,57 +64,14 @@ st.markdown("""
             margin: 0 !important;
             padding: 0 !important;
         }
-        /* Consistent font styling */
-        body, h1, h2, h3, p, div, span {
+        /* Consistent font styling (div/span left alone so Streamlit's icon font still renders) */
+        body, h1, h2, h3, p {
             font-family: 'Roboto', sans-serif !important;
         }
         h1, h2, h3 {
             color: #1F77B4;
         }
     </style>
-""", unsafe_allow_html=True)
-
-# JavaScript to enhance full-screen behavior
-st.markdown("""
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const plots = document.querySelectorAll('.js-plotly-plot');
-            plots.forEach(plot => {
-                plot.on('plotly_fullscreen', function() {
-                    plot.style.width = '100vw';
-                    plot.style.height = '100vh';
-                    plot.style.maxWidth = '100%';
-                    plot.style.maxHeight = '100%';
-                    plot.style.margin = '0';
-                    plot.style.padding = '0';
-                    plot.style.position = 'fixed';
-                    plot.style.top = '0';
-                    plot.style.left = '0';
-                    plot.style.display = 'flex';
-                    plot.style.justifyContent = 'center';
-                    plot.style.alignItems = 'center';
-                    // Hide modebar in full-screen
-                    const modebar = plot.querySelector('.modebar');
-                    if (modebar) modebar.style.display = 'none';
-                });
-                plot.on('plotly_fullscreen_exit', function() {
-                    plot.style.width = '';
-                    plot.style.height = '';
-                    plot.style.maxWidth = '';
-                    plot.style.maxHeight = '';
-                    plot.style.margin = '';
-                    plot.style.padding = '';
-                    plot.style.position = '';
-                    plot.style.top = '';
-                    plot.style.left = '';
-                    plot.style.display = '';
-                    // Restore modebar
-                    const modebar = plot.querySelector('.modebar');
-                    if (modebar) modebar.style.display = 'block';
-                });
-            });
-        });
-    </script>
 """, unsafe_allow_html=True)
 
 # Table of Contents
@@ -247,7 +203,7 @@ pub_type_labels = {
 # Function to generate random data
 def generate_random_data(seed):
     import logging
-    logging.basicConfig(level=logging.DEBUG)
+    logging.basicConfig(level=logging.WARNING)
     logger = logging.getLogger(__name__)
     
     np.random.seed(seed)  # Set the provided seed for reproducibility
@@ -357,7 +313,7 @@ def check_and_remove_errors(df):
 @st.cache_data
 def load_and_process_data(seed):
     import logging
-    logging.basicConfig(level=logging.DEBUG)
+    logging.basicConfig(level=logging.WARNING)
     logger = logging.getLogger(__name__)
     
     try:
@@ -438,8 +394,6 @@ with st.container():
         with st.spinner("Generating synthetic data..."):
             st.session_state.data, st.session_state.removed_df, st.session_state.error = load_and_process_data(st.session_state.seed)
     
-    # Use the stored data
-    df, removed_df, error = st.session_state.data, st.session_state.removed_df, st.session_state.error
     # Use the stored data
     df, removed_df, error = st.session_state.data, st.session_state.removed_df, st.session_state.error
     
@@ -704,7 +658,7 @@ with st.container():
             st.plotly_chart(fig3_faculty, use_container_width=True, key="top_5_faculties_bar")
         with tab2:
             dept_year_totals = filtered_df.groupby(['Department', 'Year'])['Total Publications'].sum().reset_index()
-            dept_year_totals['Department'] = dept_year_totals['Department'].map(lambda x: list(DEPARTMENT_MAPPING.keys())[list(DEPARTMENT_MAPPING.values()).index(x)] if x in FACULTY_MAPPING.values() else x)
+            dept_year_totals['Department'] = dept_year_totals['Department'].map(lambda x: list(DEPARTMENT_MAPPING.keys())[list(DEPARTMENT_MAPPING.values()).index(x)] if x in DEPARTMENT_MAPPING.values() else x)
             top_5_depts = dept_year_totals.groupby('Department')['Total Publications'].sum().nlargest(5).index
             top_dept_data = dept_year_totals[dept_year_totals['Department'].isin(top_5_depts)]
             fig3_dept = px.bar(top_dept_data, x='Department', y='Total Publications', color='Year', barmode='group',
